@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quote Generator with History</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>✨ Quote Generator</h1>
+        <p class="subtitle">Find inspiration, one quote at a time.</p>
+
+        <div class="quote-card">
+            <p id="quote">Click the button to generate a quote!</p>
+            <h3 id="author">- Author</h3>
+
+            <div class="buttons">
+                <button id="newQuoteBtn">New Quote</button>
+                <button id="favoriteBtn">♡ Add Favorite</button>
+                <button id="copyBtn">Copy Quote</button>
+            </div>
+        </div>
+
+        <section class="history">
+            <h2>❤️ Favorite History</h2>
+            <div id="favoritesList">
+                <p>Loading favorites...</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
