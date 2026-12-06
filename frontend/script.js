@@ -1,4 +1,4 @@
-const API_URL = "https://YOUR-RENDER-BACKEND-URL.onrender.com/api/quotes";
+const API_URL = "https://quote-generator-with-history-zppy.onrender.com/api/quotes";
 let currentQuote = null;
 
 const quoteElement = document.getElementById("quote");
