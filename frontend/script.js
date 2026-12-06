@@ -1,6 +1,4 @@
-
-const API_URL = "http://localhost:5000/api/quotes";
-
+const API_URL = "https://YOUR-RENDER-BACKEND-URL.onrender.com/api/quotes";
 let currentQuote = null;
 
 const quoteElement = document.getElementById("quote");
