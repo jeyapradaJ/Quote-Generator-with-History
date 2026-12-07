@@ -1,17 +1,42 @@
 
 const express = require("express");
-const axios = require("axios");
 const Favorite = require("../models/Favorite");
+const quotes = require("../data/quote_history_seed.json");
 
 const router = express.Router();
 
-// Get random quote
+// Get random quote from provided JSON data
 router.get("/random", async (req, res) => {
     try {
-        const response = await axios.get(
-            "https://dummyjson.com/quotes/random"
+        const topic = req.query.topic;
+
+        let filteredQuotes = quotes;
+
+        if (topic) {
+            filteredQuotes = quotes.filter(
+                item => item.topic.toLowerCase() === topic.toLowerCase()
+            );
+        }
+
+        if (filteredQuotes.length === 0) {
+            return res.status(404).json({
+                message: "No quotes found for this topic"
+            });
+        }
+
+        const randomIndex = Math.floor(
+            Math.random() * filteredQuotes.length
         );
-        res.json(response.data);
+
+        const selectedQuote = filteredQuotes[randomIndex];
+
+        res.json({
+            id: selectedQuote.id,
+            quote: selectedQuote.text,
+            author: selectedQuote.author,
+            topic: selectedQuote.topic
+        });
+
     } catch (error) {
         res.status(500).json({
             message: "Unable to fetch quote"
@@ -47,6 +72,7 @@ router.get("/favorites", async (req, res) => {
         const favorites = await Favorite.find().sort({
             createdAt: -1
         });
+
         res.json(favorites);
     } catch (error) {
         res.status(500).json({
@@ -59,6 +85,7 @@ router.get("/favorites", async (req, res) => {
 router.delete("/favorites/:id", async (req, res) => {
     try {
         await Favorite.findByIdAndDelete(req.params.id);
+
         res.json({
             message: "Favorite deleted successfully"
         });

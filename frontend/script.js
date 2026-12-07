@@ -1,3 +1,4 @@
+
 const API_URL = "https://quote-generator-with-history-zppy.onrender.com/api/quotes";
 let currentQuote = null;
 
@@ -8,6 +9,7 @@ const favoritesList = document.getElementById("favoritesList");
 const newQuoteBtn = document.getElementById("newQuoteBtn");
 const favoriteBtn = document.getElementById("favoriteBtn");
 const copyBtn = document.getElementById("copyBtn");
+const topicSelect = document.getElementById("topicSelect");
 
 // Generate random quote
 async function getRandomQuote() {
@@ -15,7 +17,12 @@ async function getRandomQuote() {
         quoteElement.textContent = "Loading quote...";
         authorElement.textContent = "";
 
-        const response = await fetch(`${API_URL}/random`);
+        const topic = topicSelect.value;
+        const url = topic
+            ? `${API_URL}/random?topic=${encodeURIComponent(topic)}`
+            : `${API_URL}/random`;
+
+        const response = await fetch(url);
 
         if (!response.ok) {
             throw new Error("Failed to fetch quote");
@@ -29,6 +36,7 @@ async function getRandomQuote() {
     } catch (error) {
         quoteElement.textContent = "Unable to load quote. Please try again.";
         authorElement.textContent = "";
+        currentQuote = null;
         console.error(error);
     }
 }
@@ -153,6 +161,9 @@ async function copyQuote() {
 newQuoteBtn.addEventListener("click", getRandomQuote);
 favoriteBtn.addEventListener("click", addFavorite);
 copyBtn.addEventListener("click", copyQuote);
+
+// Topic selection
+topicSelect.addEventListener("change", getRandomQuote);
 
 // Initial loading
 getRandomQuote();
