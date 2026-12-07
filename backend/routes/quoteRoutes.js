@@ -1,45 +1,64 @@
 
 const express = require("express");
+const axios = require("axios");
 const Favorite = require("../models/Favorite");
 const quotes = require("../data/quote_history_seed.json");
 
 const router = express.Router();
 
-// Get random quote from provided JSON data
+// Get random quote from public API
 router.get("/random", async (req, res) => {
     try {
         const topic = req.query.topic;
 
-        let filteredQuotes = quotes;
-
+        // Topic filtering uses the supplied fallback dataset
         if (topic) {
-            filteredQuotes = quotes.filter(
+            const filteredQuotes = quotes.filter(
                 item => item.topic.toLowerCase() === topic.toLowerCase()
             );
-        }
 
-        if (filteredQuotes.length === 0) {
-            return res.status(404).json({
-                message: "No quotes found for this topic"
+            if (filteredQuotes.length === 0) {
+                return res.status(404).json({
+                    message: "No quotes found for this topic"
+                });
+            }
+
+            const selected =
+                filteredQuotes[Math.floor(Math.random() * filteredQuotes.length)];
+
+            return res.json({
+                id: selected.id,
+                quote: selected.text,
+                author: selected.author,
+                topic: selected.topic,
+                source: "fallback"
             });
         }
 
-        const randomIndex = Math.floor(
-            Math.random() * filteredQuotes.length
+        // Try public API first
+        const response = await axios.get(
+            "https://dummyjson.com/quotes/random",
+            { timeout: 5000 }
         );
 
-        const selectedQuote = filteredQuotes[randomIndex];
-
-        res.json({
-            id: selectedQuote.id,
-            quote: selectedQuote.text,
-            author: selectedQuote.author,
-            topic: selectedQuote.topic
+        return res.json({
+            id: response.data.id,
+            quote: response.data.quote,
+            author: response.data.author,
+            source: "public-api"
         });
 
     } catch (error) {
-        res.status(500).json({
-            message: "Unable to fetch quote"
+        // Use supplied JSON data if public API fails
+        const selected =
+            quotes[Math.floor(Math.random() * quotes.length)];
+
+        return res.json({
+            id: selected.id,
+            quote: selected.text,
+            author: selected.author,
+            topic: selected.topic,
+            source: "fallback"
         });
     }
 });
